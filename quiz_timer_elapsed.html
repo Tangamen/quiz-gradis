@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz Basse-Pointe & Habitation Gradis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #f5f7fa, #e4ecff);
+      padding: 12px;
+    }
+
+    .quiz-container {
+      background: #ffffff;
+      max-width: 900px;
+      width: 100%;
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+      padding: 20px 18px 26px;
+    }
+
+    .quiz-header {
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .quiz-meta {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .quiz-timer {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2563eb;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      align-self: center;
+      white-space: nowrap;
+    }
+
+    .question-number {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4f46e5;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 16px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .choice {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.1s ease, background 0.1s ease;
+      background: #f9fafb;
+      touch-action: manipulation;
+    }
+
+    .choice input {
+      pointer-events: none;
+    }
+
+    .choice-label {
+      flex: 1;
+      color: #111827;
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      border-color: #c7d2fe;
+      background: #eef2ff;
+    }
+
+    .choice.selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.19);
+    }
+
+    .feedback {
+      min-height: 20px;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback.correct {
+      color: #16a34a;
+    }
+
+    .feedback.incorrect {
+      color: #dc2626;
+    }
+
+    .progress {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #6366f1);
+      transition: width 0.25s ease;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #4f46e5;
+      color: white;
+      box-shadow: 0 10px 18px rgba(79, 70, 229, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 24px rgba(79, 70, 229, 0.45);
+      background: #4338ca;
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.4);
+    }
+
+    .score {
+      font-size: 0.9rem;
+      color: #111827;
+      font-weight: 500;
+    }
+
+    .score span {
+      font-weight: 700;
+      color: #4f46e5;
+    }
+
+    .result-screen {
+      padding: 8px 4px 4px;
+    }
+
+    .result-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .result-detail {
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin: 0 auto 16px auto;
+    }
+
+    .badge-good {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-medium {
+      background: #fef9c3;
+      color: #ca8a04;
+    }
+
+    .badge-bad {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .result-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .result-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+    }
+
+    .result-list {
+      margin-top: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .result-item {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      background: #f9fafb;
+    }
+
+    .result-item.correct {
+      border-color: #16a34a;
+      background: #ecfdf5;
+    }
+
+    .result-item.incorrect {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .result-item-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: #111827;
+    }
+
+    .result-item-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .tag-correct {
+      background: #bbf7d0;
+      color: #166534;
+    }
+
+    .tag-incorrect {
+      background: #fecaca;
+      color: #b91c1c;
+    }
+
+    .answer-label {
+      font-weight: 600;
+    }
+
+    .answer-text {
+      font-style: italic;
+    }
+
+    .start-screen {
+      text-align: center;
+      padding: 12px 4px 4px;
+    }
+
+    .start-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .start-subtitle {
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-bottom: 14px;
+    }
+
+    .start-info {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 14px;
+    }
+
+    .start-list {
+      list-style: none;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .start-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Confettis */
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 14px;
+      top: -20px;
+      border-radius: 2px;
+      opacity: 0.9;
+      animation-name: confetti-fall;
+      animation-timing-function: linear;
+      animation-iteration-count: 1;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translate3d(0, 0, 0) rotateZ(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0, 110vh, 0) rotateZ(720deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .quiz-container {
+        padding: 16px 12px 20px;
+        border-radius: 14px;
+      }
+      .quiz-title {
+        font-size: 1.1rem;
+      }
+      .question-text {
+        font-size: 0.98rem;
+      }
+      button {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+      }
+      .controls {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .score {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <div>
+        <div class="quiz-title">Quiz - Basse-Pointe & Habitation Gradis</div>
+        <div class="quiz-meta" id="quiz-meta"></div>
+      </div>
+      <div class="quiz-timer" id="quiz-timer">Temps écoulé : 00:00</div>
+    </div>
+
+    <div id="quiz-content"></div>
+  </div>
+
+  <script>
+    // 📝 LISTE DES QUESTIONS (Q2 → Q11)
+    // answerIndex : 0 = A, 1 = B, 2 = C, 3 = D
+    const questions = [
+      {
+        text: "En quelle année est mentionné le bourg de Basse-Pointe pour la première fois ?",
+        choices: ["1651", "1704", "1685", "1695"],
+        answerIndex: 2 // C
+      },
+      {
+        text: "Quel était le premier nom de l’habitation Gradis ?",
+        choices: [
+          "Habitation Prude",
+          "Habitation Prune",
+          "Habitation Poire",
+          "Habitation Plume"
+        ],
+        answerIndex: 1 // B
+      },
+      {
+        text: "Dans quelle ville est installée la famille Gradis ?",
+        choices: [
+          "Bordeaux",
+          "Paris",
+          "Nantes",
+          "Montpellier"
+        ],
+        answerIndex: 0 // A
+      },
+      {
+        text: "Comment s’appelle le document qui permet aux Gradis d’obtenir des propriétés dans les colonies ?",
+        choices: [
+          "Lettre importante",
+          "Acte de propriété",
+          "Lettre recommandée",
+          "Lettre patente"
+        ],
+        answerIndex: 3 // D
+      },
+      {
+        text: "En quelle année est mise en marche l’usine Gradis ?",
+        choices: [
+          "1881",
+          "1891",
+          "1882",
+          "1893"
+        ],
+        answerIndex: 1 // B
+      },
+      {
+        text: "Quelles sont les sources d’énergies utilisées par l’usine ?",
+        choices: [
+          "Hydraulique et thermique",
+          "Éolienne et bagasse",
+          "Nucléaire et bagasse",
+          "Hydraulique et bagasse"
+        ],
+        answerIndex: 3 // D
+      },
+      {
+        text: "Quelle culture agricole a remplacé la canne à sucre sur la commune de Basse-Pointe ?",
+        choices: [
+          "La banane",
+          "La mangue",
+          "La patate douce",
+          "La dachine"
+        ],
+        answerIndex: 0 // A
+      },
+      {
+        text: "En quelle année a eu lieu l’ouverture du centre culturel ?",
+        choices: [
+          "2020",
+          "2015",
+          "2018",
+          "2022"
+        ],
+        answerIndex: 2 // C
+      },
+      {
+        text: "Jusqu’à quel âge a vécu Monsieur Tangamen ?",
+        choices: [
+          "102 ans",
+          "80 ans",
+          "92 ans",
+          "90 ans"
+        ],
+        answerIndex: 3 // D
+      },
+      {
+        text: "En quelle année le premier navire transportant des travailleurs indiens a-t-il débarqué en Martinique ?",
+        choices: [
+          "1777",
+          "1853",
+          "1946",
+          "1848"
+        ],
+        answerIndex: 1 // B
+      }
+    ];
+
+    // 🧠 ÉTAT DU QUIZ
+    let currentIndex = 0;
+    let score = 0;
+    let selectedChoiceIndex = null;
+    let hasAnswered = false;
+    let answers = [];
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let quizFinished = false;
+
+    const quizMeta = document.getElementById("quiz-meta");
+    const quizContent = document.getElementById("quiz-content");
+    const quizTimer = document.getElementById("quiz-timer");
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      quizTimer.textContent = `Temps écoulé : ${formatTime(elapsedSeconds)}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      elapsedSeconds = 0;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (quizFinished) {
+          clearInterval(timerInterval);
+          return;
+        }
+        elapsedSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function showStartScreen() {
+      quizMeta.textContent = "Écran d'accueil";
+      quizTimer.textContent = "Temps écoulé : 00:00";
+      quizContent.innerHTML = `
+        <div class="start-screen">
+          <div class="start-title">Bienvenue sur le quiz</div>
+          <div class="start-subtitle">
+            Teste tes connaissances sur l'histoire de Basse-Pointe et de l'habitation Gradis.
+          </div>
+          <div class="start-info">
+            Le temps que tu mets pour terminer le quiz sera mesuré automatiquement ⏱️
+          </div>
+          <ul class="start-list">
+            <li>• 1 seule bonne réponse par question</li>
+            <li>• Tu vois immédiatement si ta réponse est correcte</li>
+            <li>• À la fin, tu obtiens un récapitulatif détaillé et ton temps total</li>
+          </ul>
+          <button id="start-btn">Commencer le quiz</button>
+        </div>
+      `;
+
+      document.getElementById("start-btn").addEventListener("click", () => {
+        startQuiz();
+      });
+    }
+
+    function startQuiz() {
+      currentIndex = 0;
+      score = 0;
+      answers = [];
+      selectedChoiceIndex = null;
+      hasAnswered = false;
+      quizFinished = false;
+      startTimer();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+
+      quizMeta.textContent = `Question ${currentIndex + 1} sur ${questions.length}`;
+
+      quizContent.innerHTML = `
+        <div class="question-number">Question ${currentIndex + 1}</div>
+        <div class="question-text">${q.text}</div>
+
+        <div class="choices">
+          ${q.choices
+            .map(
+              (choice, index) => `
+              <label class="choice" data-index="${index}">
+                <input type="radio" name="choice" value="${index}" />
+                <span class="choice-label">${choice}</span>
+              </label>
+            `
+            )
+            .join("")}
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="progress">Progression</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+
+        <div class="controls">
+          <button id="submit-btn">Valider</button>
+          <div class="score">
+            Score : <span id="score-value">${score}</span> / ${questions.length}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".choice").forEach(choiceEl => {
+        choiceEl.addEventListener("click", () => {
+          if (hasAnswered || quizFinished) return;
+          document
+            .querySelectorAll(".choice")
+            .forEach(c => c.classList.remove("selected"));
+          choiceEl.classList.add("selected");
+          selectedChoiceIndex = parseInt(choiceEl.dataset.index, 10);
+        });
+      });
+
+      document
+        .getElementById("submit-btn")
+        .addEventListener("click", handleSubmit);
+
+      updateProgressBar();
+      selectedChoiceIndex = null;
+      hasAnswered = false;
+    }
+
+    function handleSubmit() {
+      if (quizFinished) return;
+
+      const feedbackEl = document.getElementById("feedback");
+      const submitBtn = document.getElementById("submit-btn");
+      const q = questions[currentIndex];
+
+      if (!hasAnswered) {
+        if (selectedChoiceIndex === null) {
+          feedbackEl.textContent = "Choisis une réponse avant de valider 🙂";
+          feedbackEl.className = "feedback incorrect";
+          return;
+        }
+
+        hasAnswered = true;
+
+        const isCorrect = selectedChoiceIndex === q.answerIndex;
+
+        answers[currentIndex] = {
+          questionIndex: currentIndex,
+          selectedIndex: selectedChoiceIndex,
+          isCorrect
+        };
+
+        if (isCorrect) {
+          feedbackEl.textContent = "Bonne réponse ! ✅";
+          feedbackEl.className = "feedback correct";
+          score++;
+          document.getElementById("score-value").textContent = score;
+        } else {
+          const correctText = q.choices[q.answerIndex];
+          feedbackEl.textContent = `Mauvaise réponse ❌ (Réponse correcte : "${correctText}")`;
+          feedbackEl.className = "feedback incorrect";
+        }
+
+        document.querySelectorAll(".choice").forEach(choiceEl => {
+          choiceEl.style.cursor = "default";
+        });
+
+        submitBtn.textContent =
+          currentIndex === questions.length - 1 ? "Voir le résultat" : "Question suivante";
+      } else {
+        currentIndex++;
+        if (currentIndex < questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+    }
+
+    function updateProgressBar() {
+      const progressBar = document.getElementById("progress-bar");
+      if (!progressBar) return;
+      const percent = (currentIndex / questions.length) * 100;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function launchConfetti() {
+      const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+      const numConfetti = 120;
+
+      for (let i = 0; i < numConfetti; i++) {
+        const piece = document.createElement("div");
+        piece.classList.add("confetti-piece");
+        const size = 6 + Math.random() * 6;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * 1.6}px`;
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = 3 + Math.random() * 2 + "s";
+        piece.style.animationDelay = Math.random() * 0.5 + "s";
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, 6000);
+      }
+    }
+
+    function showResult() {
+      if (quizFinished) return;
+      quizFinished = true;
+      clearInterval(timerInterval);
+
+      const ratio = score / questions.length;
+      const percent = Math.round(ratio * 100);
+      let badgeClass = "badge-medium";
+      let message = "Résultat correct, mais tu peux encore progresser 💪";
+      let levelText = "Niveau intermédiaire";
+
+      if (ratio === 1) {
+        badgeClass = "badge-good";
+        message = "Score parfait, bravo ! 🏆";
+        levelText = "Niveau expert";
+      } else if (ratio >= 0.7) {
+        badgeClass = "badge-good";
+        message = "Très bon score, félicitations 🎉";
+        levelText = "Bon niveau";
+      } else if (ratio < 0.4) {
+        badgeClass = "badge-bad";
+        message = "Ce n’est pas grave, l’important c’est d’apprendre 😊";
+        levelText = "Niveau débutant";
+      }
+
+      quizMeta.textContent = "Résultats détaillés";
+      quizTimer.textContent = `Temps total : ${formatTime(elapsedSeconds)}`;
+
+      const detailsHtml = questions
+        .map((q, i) => {
+          const answer = answers[i];
+          const userIndex = answer ? answer.selectedIndex : null;
+          const userText =
+            userIndex !== null ? q.choices[userIndex] : "Pas de réponse";
+          const correctText = q.choices[q.answerIndex];
+          const isCorrect = answer ? answer.isCorrect : false;
+
+          const letter = idx =>
+            idx === 0 ? "A" : idx === 1 ? "B" : idx === 2 ? "C" : "D";
+
+          return `
+          <div class="result-item ${isCorrect ? "correct" : "incorrect"}">
+            <div class="result-item-title">
+              Q${i + 1}. ${q.text}
+            </div>
+            <div class="result-item-row" style="margin: 4px 0;">
+              <span class="tag ${
+                isCorrect ? "tag-correct" : "tag-incorrect"
+              }">${isCorrect ? "Correct" : "Incorrect"}</span>
+            </div>
+            <div class="result-item-row">
+              <span class="answer-label">Ta réponse :</span>
+              <span class="answer-text">
+                ${
+                  userIndex !== null
+                    ? `(${letter(userIndex)}) ${userText}`
+                    : "aucune réponse"
+                }
+              </span>
+            </div>
+            <div class="result-item-row">
+              <span class="answer-label">Bonne réponse :</span>
+              <span class="answer-text">
+                (${letter(q.answerIndex)}) ${correctText}
+              </span>
+            </div>
+          </div>
+        `;
+        })
+        .join("");
+
+      quizContent.innerHTML = `
+        <div class="result-screen">
+          <div class="result-title">Quiz terminé</div>
+          <div class="result-detail">
+            Tu as obtenu <strong>${score}</strong> bonne(s) réponse(s) sur <strong>${
+        questions.length
+      }</strong>.
+          </div>
+
+          <div class="result-summary">
+            <div class="result-pill">Pourcentage : <strong>${percent}%</strong></div>
+            <div class="result-pill">Niveau : <strong>${levelText}</strong></div>
+            <div class="result-pill">Temps total : <strong>${formatTime(elapsedSeconds)}</strong></div>
+          </div>
+
+          <div style="text-align: center; margin-bottom: 10px;">
+            <span class="result-badge ${badgeClass}">
+              ${message}
+            </span>
+          </div>
+
+          <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px;">
+            Détail des réponses :
+          </h3>
+          <div class="result-list">
+            ${detailsHtml}
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <button id="restart-btn">Recommencer le quiz</button>
+            <button id="home-btn">Retour à l'accueil</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("restart-btn").addEventListener("click", () => {
+        startQuiz();
+      });
+
+      document.getElementById("home-btn").addEventListener("click", () => {
+        showStartScreen();
+      });
+
+      // 🎉 Lancement des confettis à la fin
+      launchConfetti();
+    }
+
+    // Lancement initial : écran d’accueil
+    showStartScreen();
+  </script>
+</body>
+</html>
